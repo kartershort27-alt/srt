@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Vault</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;scroll-behavior:smooth}
+:root{--ink:#f4f0e8;--paper:#111009;--paper2:#191714;--paper3:#211f1b;--rule:#2e2b26;--rule2:#3d3a34;--text:#e8e3d8;--muted:#8a8278;--faint:#4a4640;--acc:#e8501c;--acc2:#d4380d;--gold:#d4a012;--green:#3d8a3d;--blue:#3070c0;--ff:'Bebas Neue',sans-serif;--fm:'IBM Plex Mono',monospace;--fb:'IBM Plex Sans',sans-serif}
+[data-mode="light"]{--ink:#0a0a0a;--paper:#f4f0e8;--paper2:#ede9df;--paper3:#e4dfd2;--rule:#c8c2b4;--rule2:#a09890;--text:#1a1714;--muted:#6b6560;--faint:#c0b8b0;--acc:#d4380d;--acc2:#b5300a;--gold:#c8900a;--green:#2d6a2d;--blue:#1a4a8a}
+body{font-family:var(--fb);background:var(--paper);color:var(--text);transition:background .25s,color .25s;overflow-x:hidden}
+a{color:inherit;text-decoration:none}button{cursor:pointer;border:none;background:none;font-family:inherit;color:inherit}ul{list-style:none}input,select,textarea{font-family:inherit;color:inherit}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--paper2)}::-webkit-scrollbar-thumb{background:var(--rule2)}
+
+.hdr{position:sticky;top:0;z-index:100;background:var(--ink);color:var(--paper);border-bottom:2px solid var(--ink)}
+.hdr-row{max-width:1440px;margin:0 auto;display:flex;align-items:center;height:56px}
+.logo{display:flex;align-items:center;font-family:var(--ff);font-size:1.65rem;letter-spacing:.06em;padding:0 24px;height:100%;border-right:1px solid rgba(255,255,255,.1);color:var(--paper);flex-shrink:0;white-space:nowrap}
+[data-mode="light"] .hdr,.hdr{background:var(--ink)}
+[data-mode="light"] .logo,[data-mode="dark"] .logo{color:var(--paper)}
+.logo .sl{color:var(--acc);margin:0 2px}
+.hdr-srch{flex:1;position:relative;border-right:1px solid rgba(255,255,255,.1)}
+.hdr-srch input{width:100%;height:56px;background:transparent;border:none;outline:none;padding:0 20px;font-size:.88rem;font-weight:300;color:rgba(244,240,232,.9);letter-spacing:.02em}
+.hdr-srch input::placeholder{color:rgba(244,240,232,.3)}
+.hdr-acts{display:flex;align-items:center;height:100%;padding:0 12px;gap:4px;flex-shrink:0}
+.hb{height:36px;padding:0 12px;font-size:.7rem;font-weight:500;letter-spacing:.06em;color:rgba(244,240,232,.6);border:1px solid rgba(255,255,255,.1);transition:all .15s;text-transform:uppercase;font-family:var(--fm);position:relative}
+.hb:hover{color:rgba(244,240,232,.95);border-color:rgba(255,255,255,.3)}
+.hb.red{background:var(--acc);border-color:var(--acc);color:#fff}
+.hb.red:hover{background:var(--acc2)}
+.hb-dot{position:absolute;top:-5px;right:-5px;width:16px;height:16px;border-radius:50%;background:var(--acc);color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:var(--fm)}
+.mb{width:36px;height:36px;border:1px solid rgba(255,255,255,.1);font-size:.85rem;display:flex;align-items:center;justify-content:center;color:rgba(244,240,232,.5);transition:all .15s}
+.mb:hover{color:rgba(244,240,232,.9);border-color:rgba(255,255,255,.3)}
+
+.cats{background:var(--paper2);border-bottom:1px solid var(--rule);overflow-x:auto;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cats-i{max-width:1440px;margin:0 auto;display:flex;height:40px}
+.cat{display:flex;align-items:center;padding:0 18px;font-size:.68rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-right:1px solid var(--rule);white-space:nowrap;transition:all .15s;font-family:var(--fm)}
+.cat:hover,.cat.on{color:var(--text)}.cat.on{color:var(--acc);background:var(--paper3)}
+
+.wrap{max-width:1440px;margin:0 auto;padding:0 24px}
+
+.hero{border-bottom:1px solid var(--rule);display:grid;grid-template-columns:1fr 320px;gap:0}
+.hero-l{padding:56px 40px 56px 0;border-right:1px solid var(--rule)}
+.eyebrow{font-family:var(--fm);font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--acc);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:'';width:22px;height:1px;background:var(--acc)}
+.hero h1{font-family:var(--ff);font-size:clamp(3.5rem,7vw,6.5rem);line-height:.92;letter-spacing:.03em;margin-bottom:22px;color:var(--text)}
+.hero h1 em{font-style:normal;color:var(--acc)}
+.hero-sub{font-weight:300;font-size:.92rem;color:var(--muted);line-height:1.75;max-width:480px;margin-bottom:32px}
+.hero-ctas{display:flex;gap:12px;flex-wrap:wrap}
+.bsol{display:inline-flex;align-items:center;gap:8px;background:var(--text);color:var(--paper);padding:12px 26px;font-size:.75rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;transition:opacity .15s;font-family:var(--fm)}
+.bsol:hover{opacity:.8}
+.bghost{display:inline-flex;align-items:center;gap:8px;background:transparent;color:var(--text);padding:11px 26px;border:1px solid var(--rule2);font-size:.75rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;transition:border-color .15s;font-family:var(--fm)}
+.bghost:hover{border-color:var(--text)}
+.hero-r{display:flex;flex-direction:column}
+.hstat{flex:1;padding:26px 28px;border-bottom:1px solid var(--rule)}
+.hstat:last-child{border-bottom:0}
+.sn{font-family:var(--ff);font-size:3rem;line-height:1;color:var(--text);display:block;margin-bottom:3px}
+.sl2{font-family:var(--fm);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+
+.sec-hd{display:flex;align-items:baseline;justify-content:space-between;padding:26px 0 18px;border-bottom:1px solid var(--rule)}
+.sec-t{font-family:var(--ff);font-size:1.5rem;letter-spacing:.04em;display:flex;align-items:center;gap:10px}
+.sec-b{font-family:var(--fm);font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;background:var(--acc);color:#fff;padding:2px 7px}
+.sec-lk{font-family:var(--fm);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);transition:color .15s}
+.sec-lk:hover{color:var(--text)}
+
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));border-left:1px solid var(--rule)}
+.pc{border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);transition:background .15s;cursor:pointer;position:relative;display:flex;flex-direction:column}
+.pc:hover{background:var(--paper3)}
+.pc:hover .pc-buy{opacity:1;transform:translateY(0)}
+.pc-th{height:155px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--rule);background:var(--paper2);position:relative;overflow:hidden}
+.pc-th-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:8rem;opacity:.05;pointer-events:none;user-select:none}
+.pc-bgs{position:absolute;top:8px;left:8px;display:flex;flex-direction:column;gap:3px}
+.bp{font-family:var(--fm);font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;font-weight:600}
+.bp-hot{background:var(--acc);color:#fff}.bp-new{background:var(--green);color:#fff}.bp-sale{background:var(--gold);color:#000}.bp-pop{background:var(--blue);color:#fff}
+.pc-wl{position:absolute;top:8px;right:8px;width:26px;height:26px;background:var(--paper);border:1px solid var(--rule);display:flex;align-items:center;justify-content:center;font-size:.7rem;opacity:0;transition:opacity .15s;font-family:var(--fm);color:var(--muted)}
+.pc:hover .pc-wl,.pc-wl.on{opacity:1}.pc-wl.on{color:var(--acc);border-color:var(--acc)}
+.pc-bd{padding:14px 14px 12px;flex:1;display:flex;flex-direction:column}
+.pc-cat{font-family:var(--fm);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:5px}
+.pc-name{font-weight:500;font-size:.9rem;line-height:1.3;margin-bottom:7px;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pc-rat{display:flex;align-items:center;gap:5px;font-family:var(--fm);font-size:.65rem;color:var(--muted);margin-bottom:auto;padding-bottom:9px}
+.strs{color:var(--gold);letter-spacing:1px}
+.pc-ft{display:flex;align-items:center;justify-content:space-between;padding-top:9px;border-top:1px solid var(--rule)}
+.pc-price{font-family:var(--ff);font-size:1.35rem;letter-spacing:.02em;color:var(--text)}
+.pc-orig{font-family:var(--fm);font-size:.65rem;color:var(--faint);text-decoration:line-through;margin-left:3px}
+.pc-buy{font-family:var(--fm);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;background:var(--text);color:var(--paper);padding:5px 11px;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s}
+
+.feat{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--rule);border-top:none}
+.fm2{padding:36px;border-right:1px solid var(--rule);cursor:pointer;transition:background .15s;display:flex;flex-direction:column}
+.fm2:hover{background:var(--paper3)}
+.ftag{font-family:var(--fm);font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--acc);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.ftag::before{content:'';width:18px;height:1px;background:var(--acc)}
+.fm2 h2{font-family:var(--ff);font-size:2.2rem;line-height:1;letter-spacing:.03em;margin-bottom:8px}
+.fm2 p{font-weight:300;font-size:.85rem;color:var(--muted);line-height:1.65;margin-bottom:18px;flex:1}
+.fprice{font-family:var(--ff);font-size:1.9rem;color:var(--text);margin-bottom:14px}
+.fside{display:flex;flex-direction:column}
+.fi{flex:1;padding:24px 28px;border-bottom:1px solid var(--rule);cursor:pointer;transition:background .15s;display:flex;align-items:center;gap:16px}
+.fi:last-child{border-bottom:none}.fi:hover{background:var(--paper3)}
+.fi-ico{font-size:1.9rem;flex-shrink:0}
+.fi-name{font-weight:500;font-size:.88rem;margin-bottom:3px}
+.fi-sub{font-size:.76rem;color:var(--muted);margin-bottom:5px}
+.fi-price{font-family:var(--fm);font-size:.76rem;font-weight:600;color:var(--green)}
+
+.tkr-w{overflow:hidden;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);background:var(--acc);height:32px;display:flex;align-items:center;margin:38px 0 0}
+.tkr{display:flex;animation:tick 20s linear infinite;white-space:nowrap}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.tkri{padding:0 24px;font-family:var(--fm);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:#fff;border-right:1px solid rgba(255,255,255,.22);height:32px;display:flex;align-items:center;white-space:nowrap}
+
+.filters{display:flex;align-items:center;gap:8px;padding:14px 0;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+.fl{font-family:var(--fm);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-right:4px}
+.fsel{background:var(--paper2);border:1px solid var(--rule);color:var(--text);padding:6px 10px;font-size:.75rem;font-family:var(--fm);outline:none;cursor:pointer;transition:border-color .15s}
+.fsel:focus{border-color:var(--rule2)}
+.ftog{padding:5px 11px;border:1px solid var(--rule);font-family:var(--fm);font-size:.65rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);transition:all .15s}
+.ftog:hover,.ftog.on{color:var(--text);border-color:var(--text)}
+.rn{font-family:var(--fm);font-size:.65rem;color:var(--faint);margin-left:auto}
+
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:500;display:flex;align-items:flex-end;justify-content:flex-end;opacity:0;pointer-events:none;transition:opacity .2s}
+.ov.open{opacity:1;pointer-events:all}
+.pnl{width:520px;height:100vh;background:var(--paper);border-left:1px solid var(--rule);overflow-y:auto;transform:translateX(100%);transition:transform .28s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column}
+.ov.open .pnl{transform:translateX(0)}
+.pnl-hd{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--rule);background:var(--paper2);position:sticky;top:0;z-index:5;flex-shrink:0}
+.pnl-t{font-family:var(--ff);font-size:1.2rem;letter-spacing:.05em}
+.pnl-x{width:30px;height:30px;border:1px solid var(--rule);display:flex;align-items:center;justify-content:center;font-size:.8rem;color:var(--muted);transition:all .15s;font-family:var(--fm)}
+.pnl-x:hover{color:var(--text);border-color:var(--rule2)}
+
+.pi{height:200px;display:flex;align-items:center;justify-content:center;background:var(--paper2);border-bottom:1px solid var(--rule);position:relative}
+.pi-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12rem;opacity:.05;pointer-events:none}
+.pb2{padding:22px;flex:1}
+.pcat{font-family:var(--fm);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:7px}
+.pname{font-weight:500;font-size:1.3rem;line-height:1.25;margin-bottom:9px}
+.pdesc{font-weight:300;font-size:.86rem;color:var(--muted);line-height:1.7;margin-bottom:18px}
+.pmg{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--rule);margin-bottom:18px}
+.pmi{padding:11px;text-align:center;border-right:1px solid var(--rule)}.pmi:last-child{border-right:0}
+.pmv{font-family:var(--ff);font-size:1rem;display:block;color:var(--text)}.pmk{font-family:var(--fm);font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-top:2px}
+.pacts{display:flex;gap:8px;margin-bottom:22px}
+.vbtn{flex:1;background:#008CFF;color:#fff;padding:13px 18px;font-family:var(--fm);font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:7px;transition:opacity .15s}
+.vbtn:hover{opacity:.88}
+.wbtn{width:46px;border:1px solid var(--rule);display:flex;align-items:center;justify-content:center;font-size:.88rem;transition:all .15s;color:var(--muted)}
+.wbtn:hover,.wbtn.on{border-color:var(--acc);color:var(--acc)}
+.rev-s{border-top:1px solid var(--rule);padding-top:18px}
+.rev-t{font-family:var(--fm);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:14px}
+.ri{padding:12px 0;border-bottom:1px solid var(--rule)}.ri:last-child{border-bottom:0}
+.ri-top{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.rav{width:26px;height:26px;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:.68rem;font-weight:600;flex-shrink:0}
+.rname{font-weight:500;font-size:.82rem}.rver{font-family:var(--fm);font-size:.58rem;letter-spacing:.06em;color:var(--green);text-transform:uppercase}
+.rtxt{font-size:.82rem;color:var(--muted);line-height:1.6}.rdate{font-family:var(--fm);font-size:.6rem;color:var(--faint);margin-top:3px}
+
+.sbar{display:flex;border-bottom:1px solid var(--rule);background:var(--paper2)}
+.stp{flex:1;padding:9px 14px;font-family:var(--fm);font-size:.65rem;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);text-align:center;border-right:1px solid var(--rule);border-bottom:2px solid transparent;transition:all .15s}
+.stp:last-child{border-right:0}.stp.on{color:var(--acc);border-bottom-color:var(--acc)}.stp.done{color:var(--green)}
+.ckb{padding:22px}
+.ck-pr{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--rule);background:var(--paper2);margin-bottom:18px}
+.ck-ico{font-size:2rem}.ck-pn{font-weight:500;font-size:.9rem}.ck-pp{font-family:var(--fm);font-size:.74rem;color:var(--acc);margin-top:2px}
+.ck-ml{margin-left:auto;text-align:right}.ck-inst{font-family:var(--fm);font-size:.6rem;letter-spacing:.06em;text-transform:uppercase;color:var(--green)}
+.vbox{border:1px solid rgba(0,140,255,.25);background:rgba(0,140,255,.05);padding:16px;margin-bottom:16px}
+.vbox h3{font-family:var(--fm);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:#60aaee;margin-bottom:11px}
+[data-mode="light"] .vbox h3{color:#1a5a9a}
+.vs{display:flex;align-items:flex-start;gap:7px;margin-bottom:7px;font-size:.82rem;color:var(--muted)}
+.vsn{width:17px;height:17px;flex-shrink:0;border:1px solid rgba(0,140,255,.35);display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:.58rem;font-weight:600;color:#60aaee;margin-top:1px}
+[data-mode="light"] .vsn{color:#1a5a9a}
+.vh{display:flex;align-items:center;justify-content:space-between;background:var(--paper3);border:1px solid rgba(0,140,255,.2);padding:7px 11px;margin:7px 0;font-family:var(--fm);font-size:.88rem;font-weight:600;color:#60aaee}
+[data-mode="light"] .vh{color:#1a5a9a}
+.cpb{font-size:.62rem;font-family:var(--fm);letter-spacing:.06em;text-transform:uppercase;color:var(--faint);transition:color .15s}
+.cpb:hover{color:var(--text)}
+.flbl{font-family:var(--fm);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block;margin-bottom:4px}
+.finp{width:100%;background:var(--paper2);border:1px solid var(--rule);color:var(--text);padding:9px 11px;font-size:.86rem;outline:none;margin-bottom:11px;transition:border-color .15s}
+.finp:focus{border-color:var(--rule2)}
+.subbtn{width:100%;background:var(--text);color:var(--paper);padding:13px;font-family:var(--fm);font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;transition:opacity .15s}
+.subbtn:hover{opacity:.8}
+.suc{padding:36px 22px;text-align:center}
+.suc-i{width:60px;height:60px;margin:0 auto 18px;border:2px solid var(--green);display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:1.3rem;color:var(--green)}
+.suc h2{font-family:var(--ff);font-size:1.7rem;letter-spacing:.04em;margin-bottom:7px}
+.suc p{font-size:.86rem;color:var(--muted);margin-bottom:22px;line-height:1.6}
+.dlbtn{display:inline-flex;align-items:center;gap:7px;background:var(--green);color:#fff;padding:12px 26px;font-family:var(--fm);font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;transition:opacity .15s}
+.dlbtn:hover{opacity:.88}
+
+.authb{padding:28px 22px}
+.auth-logo{font-family:var(--ff);font-size:2.2rem;letter-spacing:.04em;margin-bottom:5px}
+.auth-sub{font-size:.86rem;color:var(--muted);margin-bottom:24px}
+.gbtn{width:100%;background:var(--paper2);border:1px solid var(--rule);color:var(--text);padding:11px;font-size:.82rem;font-weight:500;display:flex;align-items:center;justify-content:center;gap:9px;transition:border-color .15s;margin-bottom:18px}
+.gbtn:hover{border-color:var(--rule2)}
+.div{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.div::before,.div::after{content:'';flex:1;height:1px;background:var(--rule)}
+.div span{font-family:var(--fm);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.afoo{text-align:center;font-size:.76rem;color:var(--faint);margin-top:10px}
+.afoo a{color:var(--text);text-decoration:underline}
+
+.dtabs{display:flex;border-bottom:1px solid var(--rule)}
+.dtab{padding:11px 18px;font-family:var(--fm);font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);border-bottom:2px solid transparent;transition:all .15s;cursor:pointer}
+.dtab.on{color:var(--text);border-bottom-color:var(--text)}
+.dashb{padding:18px 22px}
+.orw{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.orw:last-child{border-bottom:0}
+.oico{font-size:1.7rem}.on2{font-weight:500;font-size:.88rem}.odt{font-family:var(--fm);font-size:.62rem;color:var(--faint);margin-top:2px}
+.oml{margin-left:auto;display:flex;align-items:center;gap:7px}
+.pil{font-family:var(--fm);font-size:.58rem;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px}
+.pil-ok{background:rgba(61,138,61,.15);color:var(--green)}.pil-w{background:rgba(200,144,10,.12);color:var(--gold)}
+.redlbtn{font-family:var(--fm);font-size:.6rem;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--rule);color:var(--muted);padding:3px 9px;transition:all .15s}
+.redlbtn:hover{color:var(--text);border-color:var(--rule2)}
+
+.adm{position:fixed;inset:0;background:var(--paper);z-index:600;display:none;flex-direction:column}
+.adm.open{display:flex}
+.adm-hd{display:flex;align-items:center;gap:12px;background:var(--ink);height:52px;padding:0 22px;border-bottom:2px solid var(--acc);flex-shrink:0}
+.adm-t{font-family:var(--ff);font-size:1.2rem;letter-spacing:.06em;color:rgba(244,240,232,.95)}
+.adm-b{font-family:var(--fm);font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;background:var(--acc);color:#fff;padding:2px 8px}
+.adm-body{display:flex;flex:1;overflow:hidden}
+.adm-nav{width:190px;background:var(--paper2);border-right:1px solid var(--rule);padding:14px 0;flex-shrink:0}
+.ani{display:flex;align-items:center;gap:8px;padding:9px 18px;font-family:var(--fm);font-size:.67rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);transition:all .15s;cursor:pointer;border-left:2px solid transparent}
+.ani:hover,.ani.on{color:var(--text);background:var(--paper3)}.ani.on{color:var(--acc);border-left-color:var(--acc)}
+.adm-cnt{flex:1;overflow-y:auto;padding:26px}
+.asec{font-family:var(--ff);font-size:1.35rem;letter-spacing:.04em;margin-bottom:18px}
+.acards{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px;margin-bottom:26px}
+.acard{border:1px solid var(--rule);padding:14px}
+.anum{font-family:var(--ff);font-size:1.9rem;letter-spacing:.02em;display:block;margin-bottom:2px}
+.albl{font-family:var(--fm);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.adelta{font-family:var(--fm);font-size:.6rem;color:var(--green);margin-top:5px}
+.atbl{width:100%;border-collapse:collapse;font-size:.8rem}
+.atbl th{text-align:left;padding:7px 11px;font-family:var(--fm);font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);border-bottom:1px solid var(--rule)}
+.atbl td{padding:9px 11px;border-bottom:1px solid var(--rule);color:var(--muted)}.atbl tr:last-child td{border-bottom:0}
+.aapprove{font-family:var(--fm);font-size:.6rem;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--green);color:var(--green);padding:3px 9px;transition:all .15s}
+.aapprove:hover{background:var(--green);color:#fff}
+.updrop{border:1px dashed var(--rule2);padding:44px;text-align:center;cursor:pointer;transition:border-color .15s;margin-bottom:16px}
+.updrop:hover{border-color:var(--text)}.upico{font-size:2.3rem;margin-bottom:10px}
+.updrop h3{font-weight:500;margin-bottom:5px}.updrop p{font-size:.8rem;color:var(--faint)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+
+.wls{position:fixed;right:0;top:0;bottom:0;width:320px;background:var(--paper);border-left:1px solid var(--rule);z-index:400;transform:translateX(100%);transition:transform .26s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column}
+.wls.open{transform:translateX(0)}
+.wlhd{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--rule);background:var(--paper2);flex-shrink:0}
+.wlt{font-family:var(--ff);font-size:1.15rem;letter-spacing:.05em}
+.wlis{flex:1;overflow-y:auto;padding:12px}
+.wli{display:flex;align-items:center;gap:10px;padding:11px;border:1px solid var(--rule);margin-bottom:7px;transition:background .15s}
+.wli:hover{background:var(--paper3)}.wiico{font-size:1.7rem}
+.win{font-weight:500;font-size:.82rem}.wip{font-family:var(--fm);font-size:.7rem;color:var(--acc);margin-top:2px}
+.wibuy{margin-left:auto;background:var(--text);color:var(--paper);padding:5px 11px;font-family:var(--fm);font-size:.58rem;letter-spacing:.07em;text-transform:uppercase;flex-shrink:0;transition:opacity .15s}
+.wibuy:hover{opacity:.75}
+.wlemp{text-align:center;padding:44px 18px;font-family:var(--fm);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+
+.toast{position:fixed;bottom:22px;left:22px;background:var(--ink);color:var(--paper);padding:11px 16px;display:flex;align-items:center;gap:9px;border-left:3px solid var(--acc);font-family:var(--fm);font-size:.72rem;letter-spacing:.04em;z-index:9999;transform:translateY(120%);transition:transform .28s cubic-bezier(.4,0,.2,1);max-width:280px}
+.toast.show{transform:translateY(0)}
+
+.ftr{border-top:2px solid var(--ink);background:var(--ink);margin-top:56px}
+.ftr-i{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr}
+.fc{padding:36px 26px;border-right:1px solid rgba(255,255,255,.07)}.fc:last-child{border-right:0}
+.flogo{font-family:var(--ff);font-size:1.9rem;letter-spacing:.05em;margin-bottom:8px;color:rgba(244,240,232,.95)}
+.flogo span{color:var(--acc)}
+.fdesc{font-size:.8rem;color:rgba(244,240,232,.4);line-height:1.7}
+.fc h4{font-family:var(--fm);font-size:.6rem;letter-spacing:.17em;text-transform:uppercase;color:rgba(244,240,232,.3);margin-bottom:13px}
+.fc a{display:block;font-size:.8rem;color:rgba(244,240,232,.5);margin-bottom:7px;transition:color .15s}.fc a:hover{color:rgba(244,240,232,.9)}
+.fbtm{border-top:1px solid rgba(255,255,255,.07);padding:13px 26px;max-width:1440px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;font-family:var(--fm);font-size:.6rem;letter-spacing:.06em;color:rgba(244,240,232,.28)}
+
+@media(max-width:960px){.hero{grid-template-columns:1fr}.hero-r{flex-direction:row;border-top:1px solid var(--rule)}.hstat{border-bottom:0;border-right:1px solid var(--rule)}.feat{grid-template-columns:1fr}.fm2{border-right:0;border-bottom:1px solid var(--rule)}.ftr-i{grid-template-columns:1fr 1fr}.pnl{width:100%}}
+@media(max-width:600px){.hdr-srch{display:none}.pgrid{grid-template-columns:repeat(2,1fr)}.ftr-i{grid-template-columns:1fr}.hero h1{font-size:3rem}.wls{width:100%}.hero-l{padding:36px 0}}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"><span id="tt">Done</span></div>
+
+<div class="wls" id="wlSide">
+  <div class="wlhd"><div class="wlt">WISHLIST</div><button class="pnl-x" onclick="toggleWL()">&#x2715;</button></div>
+  <div class="wlis" id="wlItems"><div class="wlemp">Nothing saved yet</div></div>
+</div>
+
+<header class="hdr">
+  <div class="hdr-row">
+    <div class="logo">DIGITAL<span class="sl">/</span>VAULT</div>
+    <div class="hdr-srch">
+      <input type="text" placeholder="Search products..." id="srch" oninput="applyF()">
+    </div>
+    <div class="hdr-acts">
+      <button class="hb" onclick="toggleWL()">SAVED <span class="hb-dot" id="wlbdg" style="display:none">0</span></button>
+      <button class="hb" onclick="openPnl('dash')">ORDERS</button>
+      <button class="hb red" onclick="openPnl('auth')">SIGN IN</button>
+      <button class="mb" onclick="toggleMode()" id="modeBtn">&#9790;</button>
+      <button class="hb" style="color:rgba(244,240,232,.35)" onclick="openAdm()">ADM</button>
+    </div>
+  </div>
+</header>
+
+<div class="cats">
+  <div class="cats-i">
+    <button class="cat on" onclick="fCat(this,'all')">All Products</button>
+    <button class="cat" onclick="fCat(this,'game')">Game Assets</button>
+    <button class="cat" onclick="fCat(this,'roblox')">Roblox Scripts</button>
+    <button class="cat" onclick="fCat(this,'template')">Templates</button>
+    <button class="cat" onclick="fCat(this,'ebook')">Ebooks</button>
+    <button class="cat" onclick="fCat(this,'ai')">AI Prompts</button>
+    <button class="cat" onclick="fCat(this,'plugin')">Plugins</button>
+    <button class="cat" onclick="fCat(this,'design')">Design Packs</button>
+    <button class="cat" onclick="fCat(this,'software')">Software</button>
+  </div>
+</div>
+
+<main>
+<div class="wrap">
+  <section class="hero">
+    <div class="hero-l">
+      <div class="eyebrow">Premium digital marketplace</div>
+      <h1>BUY.<br>DOWN<em>LOAD</em>.<br>BUILD.</h1>
+      <p class="hero-sub">Instant digital downloads. Game assets, Roblox scripts, AI prompts, design packs, ebooks and more — hand-selected and ready to use. Paid via Venmo.</p>
+      <div class="hero-ctas">
+        <button class="bsol" onclick="document.getElementById('allp').scrollIntoView({behavior:'smooth'})">Browse All Products</button>
+        <button class="bghost" onclick="fCat(document.querySelectorAll('.cat')[1],'game')">Game Assets</button>
+      </div>
+    </div>
+    <div class="hero-r">
+      <div class="hstat"><span class="sn" id="stp">12</span><span class="sl2">Products available</span></div>
+      <div class="hstat"><span class="sn" id="stat-dl">0</span><span class="sl2">Downloads total</span></div>
+      <div class="hstat"><span class="sn" id="stat-rat">4.8</span><span class="sl2">Average rating</span></div>
+    </div>
+  </section>
+</div>
+
+<div class="tkr-w"><div class="tkr" id="tkr"></div></div>
+
+<div class="wrap">
+  <div class="feat" style="border-top:1px solid var(--rule);margin-top:38px">
+    <div class="fm2" onclick="openProd(products[0])">
+      <div class="ftag">Featured drop</div>
+      <h2>Ultimate Roblox UI Kit 2025</h2>
+      <p>The most complete Roblox interface framework. 200+ scripts, menus, HUDs, inventory systems, and leaderboards. Plug-and-play.</p>
+      <div class="fprice">$29.99</div>
+      <button class="bsol" style="align-self:flex-start">Buy Now</button>
+    </div>
+    <div class="fside">
+      <div class="fi" onclick="openProd(products[3])"><div class="fi-ico">&#x1F916;</div><div><div class="fi-name">AI Prompt Mega Bundle</div><div class="fi-sub">500+ prompts for every workflow</div><div class="fi-price">$14.99</div></div></div>
+      <div class="fi" onclick="openProd(products[6])"><div class="fi-ico">&#x1F3A8;</div><div><div class="fi-name">Pro Design System v3</div><div class="fi-sub">800+ Figma components</div><div class="fi-price">$24.99</div></div></div>
+      <div class="fi" onclick="openProd(products[9])"><div class="fi-ico">&#x1F50C;</div><div><div class="fi-name">VSCode Pro Theme Pack</div><div class="fi-sub">6 hand-crafted themes</div><div class="fi-price">$5.99</div></div></div>
+    </div>
+  </div>
+
+  <div class="sec-hd" style="margin-top:38px"><div class="sec-t">Best Sellers <span class="sec-b">Hot</span></div><a class="sec-lk">View all &rarr;</a></div>
+  <div class="pgrid" id="hotG"></div>
+
+  <div class="sec-hd" style="margin-top:38px"><div class="sec-t">New Releases <span class="sec-b" style="background:var(--green)">New</span></div><a class="sec-lk">View all &rarr;</a></div>
+  <div class="pgrid" id="newG"></div>
+
+  <div class="sec-hd" style="margin-top:38px" id="allp"><div class="sec-t">All Products</div></div>
+  <div class="filters">
+    <span class="fl">Filter</span>
+    <select class="fsel" id="pf" onchange="applyF()">
+      <option value="">Any price</option>
+      <option value="0-10">Under $10</option>
+      <option value="10-25">$10–$25</option>
+      <option value="25-50">$25–$50</option>
+      <option value="50+">$50+</option>
+    </select>
+    <select class="fsel" id="sf" onchange="applyF()">
+      <option value="pop">Most popular</option>
+      <option value="new">Newest</option>
+      <option value="pl">Price low–high</option>
+      <option value="ph">Price high–low</option>
+      <option value="rat">Highest rated</option>
+    </select>
+    <button class="ftog" onclick="togF(this,'game')">Game</button>
+    <button class="ftog" onclick="togF(this,'ai')">AI</button>
+    <button class="ftog" onclick="togF(this,'design')">Design</button>
+    <span class="rn" id="rn">48 products</span>
+  </div>
+  <div class="pgrid" id="allG"></div>
+</div>
+</main>
+
+<footer class="ftr">
+  <div class="ftr-i">
+    <div class="fc"><div class="flogo">DIGITAL<span>/</span>VAULT</div><p class="fdesc">Instant digital downloads. Secure payments via Venmo. Every product hand-selected for quality.</p></div>
+    <div class="fc"><h4>Products</h4><a>Game Assets</a><a>Roblox Scripts</a><a>AI Prompts</a><a>Design Packs</a><a>Ebooks</a></div>
+    <div class="fc"><h4>Support</h4><a>How it works</a><a>Payment info</a><a>Re-download</a><a>Contact</a></div>
+    <div class="fc"><h4>Account</h4><a onclick="openPnl('auth')">Sign in</a><a onclick="openPnl('dash')">My orders</a><a onclick="toggleWL()">Wishlist</a><a onclick="openAdm()">Admin</a></div>
+  </div>
+  <div class="fbtm"><span>&copy; 2025 Digital Vault</span><span>Secure &middot; Instant &middot; Venmo</span></div>
+</footer>
+
+<div class="ov" id="ov" onclick="if(event.target===this)closeOv()">
+  <div class="pnl" id="pnl"></div>
+</div>
+
+<div class="adm" id="admP">
+  <div class="adm-hd">
+    <div class="adm-t">DIGITAL/VAULT</div>
+    <div class="adm-b">Admin</div>
+    <button class="pnl-x" onclick="closeAdm()" style="margin-left:auto;background:transparent;border-color:rgba(255,255,255,.15);color:rgba(244,240,232,.5)">&#x2715;</button>
+  </div>
+  <!-- Admin login screen -->
+  <div id="adm-login" style="flex:1;display:flex;align-items:center;justify-content:center;background:var(--paper);overflow:auto">
+    <div style="width:360px;padding:40px;border:1px solid var(--rule);background:var(--paper2)">
+      <div style="font-family:var(--ff);font-size:1.6rem;letter-spacing:.05em;margin-bottom:6px">Admin Access</div>
+      <p style="font-family:var(--fm);font-size:.7rem;color:var(--faint);letter-spacing:.08em;text-transform:uppercase;margin-bottom:24px">Enter your admin password to continue</p>
+      <label class="flbl">Password</label>
+      <input class="finp" type="password" id="admPwInput" placeholder="••••••••••••" onkeydown="if(event.key==='Enter')submitAdmLogin()" style="margin-bottom:8px">
+      <div id="adm-login-err" style="display:none;font-family:var(--fm);font-size:.65rem;color:var(--acc);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px">Incorrect password</div>
+      <button class="subbtn" onclick="submitAdmLogin()">Unlock Admin &rarr;</button>
+    </div>
+  </div>
+  <!-- Admin body (hidden until authed) -->
+  <div class="adm-body" id="adm-nav-body" style="display:none">
+    <nav class="adm-nav" id="adm-nav">
+      <div class="ani on" onclick="sATab(this,'ao')">Overview</div>
+      <div class="ani" onclick="sATab(this,'ap')">Products</div>
+      <div class="ani" onclick="sATab(this,'aord')">Orders</div>
+      <div class="ani" onclick="sATab(this,'aup')">Add Product</div>
+      <div class="ani" onclick="sATab(this,'aus')">Users</div>
+    </nav>
+    <div class="adm-cnt" id="admC"></div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-app.js";
+import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-analytics.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA0S-fGh7imkcU71o9dC1Xc2QMFWjEsU0A",
+  authDomain: "digvault-b771e.firebaseapp.com",
+  projectId: "digvault-b771e",
+  storageBucket: "digvault-b771e.firebasestorage.app",
+  messagingSenderId: "376949494673",
+  appId: "1:376949494673:web:b6f2fed5c6d215d6a94030",
+  measurementId: "G-KCFBCW3XWM"
+};
+
+const app = initializeApp(firebaseConfig);
+try { getAnalytics(app); } catch {}
+
+window.dvFirestore = {
+  db: getFirestore(app),
+  doc,
+  getDoc,
+  setDoc
+};
+</script>
+
+<script>
+// ─── Product catalog ──────────────────────────────────────────────────────────
+const products=[
+ {id:1,name:'Ultimate Roblox UI Kit 2025',cat:'roblox',catL:'Roblox Scripts',ico:'&#x1F9F1;',price:29.99,orig:49.99,rat:4.9,revs:127,sales:342,size:'48 MB',fmt:'ZIP+LUA',badge:'hot',desc:'The most complete Roblox interface framework ever created. 200+ scripts, menus, HUDs, inventory systems, leaderboards, and more. Plug-and-play with any game.'},
+ {id:2,name:'Game UI Sound FX Pack',cat:'game',catL:'Game Assets',ico:'&#x1F3AE;',price:9.99,orig:null,rat:4.7,revs:89,sales:215,size:'120 MB',fmt:'WAV/MP3',badge:'new',desc:'550+ high-quality sound effects for game UIs. Clicks, hovers, level-ups, errors, notifications. Ready for any engine.'},
+ {id:3,name:'Pixel Art Tileset Bundle',cat:'game',catL:'Game Assets',ico:'&#x1F5FA;',price:19.99,orig:34.99,rat:4.8,revs:63,sales:178,size:'85 MB',fmt:'PNG',badge:'sale',desc:'Massive collection of 16x16 and 32x32 pixel art tilesets. Fantasy, sci-fi, dungeon, and nature themes.'},
+ {id:4,name:'AI Prompt Mega Bundle',cat:'ai',catL:'AI Prompts',ico:'&#x1F916;',price:14.99,orig:null,rat:5.0,revs:201,sales:489,size:'2 MB',fmt:'PDF/TXT',badge:'pop',desc:'500+ meticulously crafted prompts for ChatGPT, Claude, Midjourney, and more. Writing, coding, design, business.'},
+ {id:5,name:'Developer Resume Template',cat:'template',catL:'Templates',ico:'&#x1F4C4;',price:7.99,orig:null,rat:4.6,revs:44,sales:132,size:'1 MB',fmt:'DOCX/PDF',badge:'new',desc:'A sleek, ATS-friendly resume template for developers and tech professionals. Easy to edit, modern design.'},
+ {id:6,name:'Notion Business OS',cat:'template',catL:'Templates',ico:'&#x1F4CB;',price:12.99,orig:null,rat:4.9,revs:156,sales:390,size:'0.5 MB',fmt:'NOTION',badge:'hot',desc:'The ultimate Notion workspace for entrepreneurs. Project tracking, CRM, goal setting, weekly review, team dashboards.'},
+ {id:7,name:'Pro Design System v3',cat:'design',catL:'Design Packs',ico:'&#x1F3A8;',price:24.99,orig:39.99,rat:4.8,revs:97,sales:224,size:'62 MB',fmt:'FIG/PSD',badge:'pop',desc:'Full-scale design system with 800+ components, 40+ screens, design tokens, icon set, light/dark mode. Figma + Photoshop.'},
+ {id:8,name:'eBook: Master JavaScript',cat:'ebook',catL:'Ebooks',ico:'&#x1F4DA;',price:17.99,orig:null,rat:4.7,revs:73,sales:198,size:'8 MB',fmt:'PDF/EPUB',badge:'new',desc:'400+ pages covering JavaScript from beginner to advanced. 50 real-world projects, interview prep, async programming.'},
+ {id:9,name:'Roblox Tycoon Framework',cat:'roblox',catL:'Roblox Scripts',ico:'&#x1F3D7;',price:22.99,orig:null,rat:4.9,revs:88,sales:167,size:'30 MB',fmt:'ZIP+LUA',badge:'hot',desc:'Build any tycoon game in hours. Auto-save, upgrades, player conveyor, money drops, full customization.'},
+ {id:10,name:'VSCode Pro Theme Pack',cat:'plugin',catL:'Plugins',ico:'&#x1F50C;',price:5.99,orig:null,rat:4.5,revs:210,sales:678,size:'0.2 MB',fmt:'VSIX',badge:'pop',desc:'6 beautiful hand-crafted VSCode themes: Midnight, Obsidian, Arctic, Ember, Sakura, Vapor. One-click install.'},
+ {id:11,name:'Icon Mega Pack 3000',cat:'design',catL:'Design Packs',ico:'&#x2B50;',price:18.99,orig:29.99,rat:4.8,revs:142,sales:310,size:'45 MB',fmt:'SVG/PNG',badge:'sale',desc:'3000+ premium icons in line, filled, duotone. UI, business, tech, social, and more.'},
+ {id:12,name:'ChatGPT Business Prompts',cat:'ai',catL:'AI Prompts',ico:'&#x1F4BC;',price:11.99,orig:null,rat:4.9,revs:178,sales:422,size:'1 MB',fmt:'PDF/TXT',badge:'hot',desc:'200 premium business prompts: market research, copywriting, SEO, email sequences, cold outreach, sales.'},
+];
+
+const bMap={hot:'HOT',new:'NEW',sale:'SALE',pop:'TOP'};
+const bCls={hot:'bp-hot',new:'bp-new',sale:'bp-sale',pop:'bp-pop'};
+
+// ─── Persistent state (Firestore) ────────────────────────────────────────────
+const stateDocPath = ['digvault', 'state'];
+const dbState = { dv_curUser: null, dv_users: {}, dv_pending: [] };
+let persistTimer = null;
+
+function cloneStateValue(value){
+  return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
+}
+
+async function loadState(){
+  try{
+    const fb = window.dvFirestore;
+    if(!fb?.db) return;
+    const snap = await fb.getDoc(fb.doc(fb.db, ...stateDocPath));
+    if(snap.exists()){
+      const remote = snap.data() || {};
+      dbState.dv_curUser = remote.dv_curUser ?? null;
+      dbState.dv_users = remote.dv_users ?? {};
+      dbState.dv_pending = remote.dv_pending ?? [];
+    }
+  }catch(err){
+    console.error('Failed loading Firestore state:', err);
+  }
+}
+
+async function persistState(){
+  try{
+    const fb = window.dvFirestore;
+    if(!fb?.db) return;
+    await fb.setDoc(fb.doc(fb.db, ...stateDocPath), cloneStateValue(dbState), { merge: true });
+  }catch(err){
+    console.error('Failed saving Firestore state:', err);
+  }
+}
+
+function schedulePersist(){
+  if(persistTimer) clearTimeout(persistTimer);
+  persistTimer = setTimeout(() => {
+    persistTimer = null;
+    persistState();
+  }, 120);
+}
+
+function lsGet(k,def){
+  const value = cloneStateValue(dbState[k]);
+  return value !== undefined ? value : def;
+}
+
+function lsSet(k,v){
+  dbState[k] = cloneStateValue(v);
+  schedulePersist();
+}
+
+// users: {email:{password,joined,wishlist:[ids],orders:[{id,productId,txnId,status,date,amount}]}}
+// pendingVenmo: [{id,email,productId,txnId,date,amount}]
+// currentUser: email string or null
+
+let curUser = null;
+let wl = new Set();
+let curP = null, ckSt = 1, actCat = 'all', togFs = new Set();
+let ckEmail = '', ckTxn = '';
+
+function getUsers(){return lsGet('dv_users',{});}
+function saveUsers(u){lsSet('dv_users',u);}
+function getPending(){return lsGet('dv_pending',[]);}
+function savePending(p){lsSet('dv_pending',p);}
+
+function getUserOrders(){
+  if(!curUser) return [];
+  return getUsers()[curUser]?.orders || [];
+}
+
+// ─── Hero stats from real data ────────────────────────────────────────────────
+function updateHeroStats(){
+  const totalOrders = Object.values(getUsers()).reduce((s,u)=>s+(u.orders?.length||0),0);
+  const approvedOrders = Object.values(getUsers()).reduce((s,u)=>s+(u.orders?.filter(o=>o.status==='approved').length||0),0);
+  document.getElementById('stp').textContent = products.length;
+  // downloads = approved orders across all users
+  const dlEl = document.getElementById('stat-dl');
+  if(dlEl) dlEl.textContent = approvedOrders || 0;
+  // rating stays real (from product data)
+  const avgRat = (products.reduce((s,p)=>s+p.rat,0)/products.length).toFixed(1);
+  const ratEl = document.getElementById('stat-rat');
+  if(ratEl) ratEl.textContent = avgRat;
+}
+
+// ─── Auth ─────────────────────────────────────────────────────────────────────
+function updateAuthUI(){
+  const btn = document.querySelector('.hb.red');
+  const ordBtn = document.querySelector('.hb[onclick*="dash"]');
+  if(curUser){
+    if(btn){btn.textContent=curUser.split('@')[0].toUpperCase();btn.onclick=()=>openPnl('dash');}
+    if(ordBtn) ordBtn.style.display='';
+  } else {
+    if(btn){btn.textContent='SIGN IN';btn.onclick=()=>openPnl('auth');}
+  }
+}
+
+function doLogin(email, password){
+  email = email.trim().toLowerCase();
+  if(!email || !password){toast('Fill in all fields');return;}
+  const users = getUsers();
+  if(!users[email]){toast('No account found — create one first');return;}
+  if(users[email].password !== password){toast('Incorrect password');return;}
+  curUser = email;
+  lsSet('dv_curUser', curUser);
+  wl = new Set(users[email].wishlist || []);
+  updWLBadge();renderWL();renderAll();updateAuthUI();updateHeroStats();
+  closeOv();toast('Welcome back, '+email.split('@')[0]+'!');
+}
+
+function doRegister(email, password){
+  email = email.trim().toLowerCase();
+  if(!email || !password){toast('Fill in all fields');return;}
+  if(password.length < 6){toast('Password must be 6+ characters');return;}
+  const users = getUsers();
+  if(users[email]){toast('Account already exists — sign in');return;}
+  users[email] = {password, joined: new Date().toLocaleDateString('en-US',{month:'short',year:'numeric'}), wishlist:[], orders:[]};
+  saveUsers(users);
+  curUser = email;
+  lsSet('dv_curUser', curUser);
+  wl = new Set();
+  updWLBadge();renderAll();updateAuthUI();updateHeroStats();
+  closeOv();toast('Account created! Welcome, '+email.split('@')[0]+'!');
+}
+
+function doLogout(){
+  curUser = null;
+  lsSet('dv_curUser', null);
+  wl = new Set();
+  updWLBadge();renderWL();renderAll();updateAuthUI();updateHeroStats();
+  closeOv();toast('Signed out');
+}
+
+// ─── Wishlist ─────────────────────────────────────────────────────────────────
+function togWish(id){
+  if(!curUser){toast('Sign in to save items');openPnl('auth');return;}
+  wl.has(id)?(wl.delete(id),toast('Removed from saved')):(wl.add(id),toast('Saved'));
+  const users=getUsers();
+  if(users[curUser]) users[curUser].wishlist=[...wl];
+  saveUsers(users);
+  updWLBadge();renderWL();renderAll();
+}
+function updWLBadge(){const b=document.getElementById('wlbdg');b.style.display=wl.size?'flex':'none';b.textContent=wl.size;}
+function renderWL(){
+  const c=document.getElementById('wlItems');
+  if(!wl.size){c.innerHTML='<div class="wlemp">Nothing saved yet</div>';return;}
+  c.innerHTML=[...wl].map(id=>{
+    const p=products.find(x=>x.id===id);if(!p)return'';
+    return`<div class="wli"><span class="wiico">${p.ico}</span><div><div class="win">${p.name}</div><div class="wip">$${p.price.toFixed(2)}</div></div><button class="wibuy" onclick="openProd(products.find(x=>x.id===${p.id}))">BUY</button></div>`;
+  }).join('');
+}
+function toggleWL(){document.getElementById('wlSide').classList.toggle('open');}
+
+// ─── Product grid ─────────────────────────────────────────────────────────────
+function card(p){
+  const s='&#9733;'.repeat(Math.round(p.rat))+'&#9734;'.repeat(5-Math.round(p.rat));
+  return`<div class="pc" onclick="openProd(products.find(x=>x.id===${p.id}))">
+<div class="pc-th"><div class="pc-th-bg">${p.ico}</div><span style="font-size:3rem;position:relative">${p.ico}</span>
+<div class="pc-bgs">${p.badge?`<span class="bp ${bCls[p.badge]}">${bMap[p.badge]}</span>`:''}</div>
+<button class="pc-wl ${wl.has(p.id)?'on':''}" onclick="event.stopPropagation();togWish(${p.id})">${wl.has(p.id)?'&#x2665;':'&#x2661;'}</button></div>
+<div class="pc-bd"><div class="pc-cat">${p.catL}</div><div class="pc-name">${p.name}</div>
+<div class="pc-rat"><span class="strs">${s}</span> ${p.rat} (${p.revs})</div>
+<div class="pc-ft"><div><span class="pc-price">$${p.price.toFixed(2)}</span>${p.orig?`<span class="pc-orig">$${p.orig.toFixed(2)}</span>`:''}</div>
+<button class="pc-buy" onclick="event.stopPropagation();curP=products.find(x=>x.id===${p.id});openPnl('prod')">BUY</button></div></div></div>`;
+}
+
+function renderAll(){
+  document.getElementById('hotG').innerHTML=products.filter(p=>p.badge==='hot'||p.badge==='pop').slice(0,4).map(card).join('');
+  document.getElementById('newG').innerHTML=products.filter(p=>p.badge==='new'||p.badge==='sale').slice(0,4).map(card).join('');
+  applyF();
+}
+function togF(btn,cat){btn.classList.toggle('on');togFs.has(cat)?togFs.delete(cat):togFs.add(cat);applyF();}
+function applyF(){
+  let f=[...products];
+  if(actCat!=='all')f=f.filter(p=>p.cat===actCat);
+  if(togFs.size)f=f.filter(p=>togFs.has(p.cat));
+  const s=document.getElementById('srch')?.value.toLowerCase();
+  if(s)f=f.filter(p=>p.name.toLowerCase().includes(s)||p.catL.toLowerCase().includes(s));
+  const pf=document.getElementById('pf')?.value;
+  if(pf==='0-10')f=f.filter(p=>p.price<10);else if(pf==='10-25')f=f.filter(p=>p.price>=10&&p.price<=25);else if(pf==='25-50')f=f.filter(p=>p.price>=25&&p.price<=50);else if(pf==='50+')f=f.filter(p=>p.price>50);
+  const sf=document.getElementById('sf')?.value;
+  if(sf==='new')f.sort((a,b)=>b.id-a.id);else if(sf==='pl')f.sort((a,b)=>a.price-b.price);else if(sf==='ph')f.sort((a,b)=>b.price-a.price);else if(sf==='rat')f.sort((a,b)=>b.rat-a.rat);else f.sort((a,b)=>b.sales-a.sales);
+  document.getElementById('allG').innerHTML=f.length?f.map(card).join(''):'<div style="padding:32px;color:var(--faint);font-family:var(--fm);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--rule)">No products match your filters</div>';
+  document.getElementById('rn').textContent=f.length+' product'+(f.length!==1?'s':'');
+}
+function fCat(btn,cat){document.querySelectorAll('.cat').forEach(b=>b.classList.remove('on'));btn.classList.add('on');actCat=cat;applyF();document.getElementById('allp').scrollIntoView({behavior:'smooth'});}
+
+// ─── Panels ───────────────────────────────────────────────────────────────────
+function openOv(){document.getElementById('ov').classList.add('open');document.body.style.overflow='hidden';}
+function closeOv(){document.getElementById('ov').classList.remove('open');document.body.style.overflow='';}
+function openProd(p){curP=p;openPnl('prod');}
+
+const revs=[
+  {n:'Alex R.',rat:5,txt:'Absolutely worth every penny. Used it in my Roblox game and the quality is insane.',d:'Apr 12 2025'},
+  {n:'Sarah M.',rat:5,txt:'Best purchase this year. Saved so many hours of work.',d:'Apr 9 2025'},
+  {n:'Jordan K.',rat:4,txt:'Great quality, instant download. Would love more variety in future updates.',d:'Mar 28 2025'},
+];
+
+function openPnl(type){
+  const pn=document.getElementById('pnl');
+  openOv();
+  if(type==='prod'&&curP){
+    const p=curP;
+    const s='&#9733;'.repeat(Math.round(p.rat))+'&#9734;'.repeat(5-Math.round(p.rat));
+    const wo=wl.has(p.id);
+    // Check if current user already owns this product
+    const owned = curUser && getUserOrders().some(o=>o.productId===p.id&&o.status==='approved');
+    pn.innerHTML=`<div class="pnl-hd"><div class="pnl-t">PRODUCT</div><button class="pnl-x" onclick="closeOv()">&#x2715;</button></div>
+<div class="pi"><div class="pi-bg">${p.ico}</div><span style="font-size:4.5rem;position:relative">${p.ico}</span></div>
+<div class="pb2">
+<div class="pcat">${p.catL}</div><div class="pname">${p.name}</div>
+<div class="pdesc">${p.desc}</div>
+<div class="pmg">
+<div class="pmi"><span class="pmv">${p.rat}&#9733;</span><div class="pmk">Rating</div></div>
+<div class="pmi"><span class="pmv">${p.sales}</span><div class="pmk">Sales</div></div>
+<div class="pmi"><span class="pmv">${p.size}</span><div class="pmk">Size</div></div>
+<div class="pmi"><span class="pmv">${p.fmt}</span><div class="pmk">Format</div></div>
+</div>
+<div class="pacts">
+${owned
+  ? `<button class="vbtn" style="background:var(--green)" onclick="downloadProduct(${p.id})">&#x2193; Download (Purchased)</button>`
+  : `<button class="vbtn" onclick="startCheckout()">&#x1F4B3; Buy with Venmo &mdash; $${p.price.toFixed(2)}</button>`
+}
+<button class="wbtn ${wo?'on':''}" onclick="togWish(${p.id});this.classList.toggle('on');this.innerHTML=wl.has(${p.id})?'&#x2665;':'&#x2661;'">${wo?'&#x2665;':'&#x2661;'}</button>
+</div>
+<div class="rev-s"><div class="rev-t">Customer Reviews</div>
+${revs.map(r=>`<div class="ri"><div class="ri-top"><div class="rav">${r.n[0]}</div><span class="rname">${r.n}</span><span class="strs" style="font-size:.65rem">${'&#9733;'.repeat(r.rat)}</span><span class="rver">&#10003; Verified</span></div><div class="rtxt">${r.txt}</div><div class="rdate">${r.d}</div></div>`).join('')}
+</div></div>`;
+  }
+  else if(type==='ck'&&curP){
+    const p=curP;
+    const snames=['Payment','Pending','Download'];
+    const sbars=snames.map((n,i)=>`<div class="stp ${i+1===ckSt?'on':i+1<ckSt?'done':''}">${i+1}. ${n}</div>`).join('');
+    let body='';
+    if(ckSt===1){
+      const prefillEmail = curUser||'';
+      body=`<div class="ckb">
+<div class="ck-pr"><span class="ck-ico">${p.ico}</span><div><div class="ck-pn">${p.name}</div><div class="ck-pp">$${p.price.toFixed(2)}</div></div><div class="ck-ml"><div class="ck-inst">&#x26A1; Instant</div></div></div>
+<div class="vbox"><h3>Pay with Venmo</h3>
+<div class="vs"><div class="vsn">1</div><div>Open Venmo on your phone</div></div>
+<div class="vs"><div class="vsn">2</div><div>Pay this handle:</div></div>
+<div class="vh">@DigitalVault-Store <button class="cpb" onclick="navigator.clipboard?.writeText('@DigitalVault-Store');toast('Copied!')">COPY</button></div>
+<div class="vs"><div class="vsn">3</div><div>Send exactly <strong>$${p.price.toFixed(2)}</strong> — include your email in the note</div></div>
+<div class="vs"><div class="vsn">4</div><div>Paste your Venmo transaction ID below</div></div>
+</div>
+<label class="flbl">Your email</label><input class="finp" type="email" placeholder="you@email.com" id="cke" value="${prefillEmail}">
+<label class="flbl">Venmo transaction ID</label><input class="finp" type="text" placeholder="e.g. 3748291837" id="ckt">
+<button class="subbtn" onclick="subPay()">Submit Confirmation &rarr;</button>
+</div>`;
+    }
+    else if(ckSt===2){
+      const pending = getPending();
+      const myPend = pending.find(x=>x.productId===p.id&&x.email===(curUser||ckEmail));
+      body=`<div class="ckb" style="text-align:center;padding:36px 22px">
+<div style="font-size:2.8rem;margin-bottom:14px">&#x23F3;</div>
+<div class="pname" style="margin-bottom:7px">Awaiting admin approval</div>
+<p class="pdesc">Your payment submission has been recorded. The admin will verify your Venmo transaction and approve your order.</p>
+<div style="border:1px solid var(--rule);padding:14px;margin:18px 0;text-align:left">
+<div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:7px"><span style="color:var(--faint)">Product</span><span>${p.name}</span></div>
+<div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:7px"><span style="color:var(--faint)">Amount</span><span style="color:var(--green);font-family:var(--fm)">$${p.price.toFixed(2)}</span></div>
+<div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:7px"><span style="color:var(--faint)">Txn ID</span><span style="font-family:var(--fm);font-size:.75rem">${myPend?.txnId||ckTxn}</span></div>
+<div style="display:flex;justify-content:space-between;font-size:.8rem"><span style="color:var(--faint)">Status</span><span class="pil pil-w">Pending</span></div>
+</div>
+<p style="font-size:.7rem;color:var(--faint);font-family:var(--fm);text-transform:uppercase;letter-spacing:.06em">You'll be notified once approved. Check your orders for status updates.</p>
+<button class="subbtn" style="margin-top:18px" onclick="closeOv()">Close &rarr;</button>
+</div>`;
+    }
+    else{
+      body=`<div class="suc">
+<div class="suc-i">&#x2713;</div>
+<h2>CONFIRMED</h2>
+<p>Payment verified. Your download of <strong>${p.name}</strong> is ready. Re-download anytime from your account.</p>
+<button class="dlbtn" onclick="downloadProduct(${p.id})">&#x2193; Download now</button>
+</div>`;
+    }
+    pn.innerHTML=`<div class="pnl-hd"><div class="pnl-t">CHECKOUT</div><button class="pnl-x" onclick="closeOv()">&#x2715;</button></div>
+<div class="sbar">${sbars}</div>${body}`;
+  }
+  else if(type==='auth'){
+    pn.innerHTML=`<div class="pnl-hd"><div class="pnl-t">SIGN IN</div><button class="pnl-x" onclick="closeOv()">&#x2715;</button></div>
+<div class="authb">
+<div class="auth-logo">DIGITAL<span style="color:var(--acc)">/</span>VAULT</div>
+<p class="auth-sub">Sign in to access orders, downloads, and your saved items.</p>
+<div class="div"><span>or use email</span></div>
+<label class="flbl">Email</label><input class="finp" type="email" placeholder="you@email.com" id="authEmail">
+<label class="flbl">Password</label><input class="finp" type="password" placeholder="••••••••" id="authPass" onkeydown="if(event.key==='Enter')doLogin(document.getElementById('authEmail').value,document.getElementById('authPass').value)">
+<button class="subbtn" onclick="doLogin(document.getElementById('authEmail').value,document.getElementById('authPass').value)">Sign In &rarr;</button>
+<p class="afoo">No account? <a style="cursor:pointer;text-decoration:underline;color:var(--text)" onclick="openPnl('register')">Create one free</a></p>
+</div>`;
+  }
+  else if(type==='register'){
+    pn.innerHTML=`<div class="pnl-hd"><div class="pnl-t">CREATE ACCOUNT</div><button class="pnl-x" onclick="closeOv()">&#x2715;</button></div>
+<div class="authb">
+<div class="auth-logo">DIGITAL<span style="color:var(--acc)">/</span>VAULT</div>
+<p class="auth-sub">Create a free account to purchase, download, and manage your files.</p>
+<label class="flbl">Email</label><input class="finp" type="email" placeholder="you@email.com" id="regEmail">
+<label class="flbl">Password (6+ chars)</label><input class="finp" type="password" placeholder="••••••••" id="regPass" onkeydown="if(event.key==='Enter')doRegister(document.getElementById('regEmail').value,document.getElementById('regPass').value)">
+<button class="subbtn" onclick="doRegister(document.getElementById('regEmail').value,document.getElementById('regPass').value)">Create Account &rarr;</button>
+<p class="afoo">Already have an account? <a style="cursor:pointer;text-decoration:underline;color:var(--text)" onclick="openPnl('auth')">Sign in</a></p>
+</div>`;
+  }
+  else if(type==='dash'){
+    if(!curUser){openPnl('auth');return;}
+    renderDash();
+  }
+}
+
+function startCheckout(){
+  if(!curUser){toast('Sign in first to purchase');openPnl('auth');return;}
+  ckSt=1;openPnl('ck');
+}
+
+function renderDash(){
+  const pn=document.getElementById('pnl');
+  const orders=getUserOrders();
+  const approvedOrders=orders.filter(o=>o.status==='approved');
+  const pendingOrders=orders.filter(o=>o.status==='pending');
+
+  const ordHTML=orders.length===0
+    ?'<p style="color:var(--faint);font-family:var(--fm);font-size:.68rem;letter-spacing:.06em;padding:18px 0;text-transform:uppercase">No orders yet.</p>'
+    :orders.map(o=>{
+        const p=products.find(x=>x.id===o.productId);if(!p)return'';
+        const isPending=o.status==='pending';
+        return`<div class="orw"><span class="oico">${p.ico}</span><div><div class="on2">${p.name}</div><div class="odt">${o.date} &middot; $${o.amount.toFixed(2)}</div></div><div class="oml">${isPending?'<span class="pil pil-w">Pending</span>':'<span class="pil pil-ok">Delivered</span><button class="redlbtn" onclick="downloadProduct('+p.id+')">&#x2193; DL</button>'}</div></div>`;
+      }).join('');
+
+  const dlHTML=approvedOrders.length===0
+    ?'<p style="color:var(--faint);font-family:var(--fm);font-size:.68rem;letter-spacing:.06em;padding:18px 0;text-transform:uppercase">No downloads yet. Purchased files appear here once approved.</p>'
+    :approvedOrders.map(o=>{
+        const p=products.find(x=>x.id===o.productId);if(!p)return'';
+        return`<div class="orw"><span class="oico">${p.ico}</span><div><div class="on2">${p.name}</div><div class="odt">${o.date} &middot; ${p.size} &middot; ${p.fmt}</div></div><div class="oml"><button class="redlbtn" onclick="downloadProduct(${p.id})">&#x2193; Download</button></div></div>`;
+      }).join('');
+
+  const wlHTML=wl.size===0
+    ?'<p style="color:var(--faint);font-family:var(--fm);font-size:.68rem;letter-spacing:.06em;padding:18px 0;text-transform:uppercase">Nothing saved yet.</p>'
+    :[...wl].map(id=>{
+        const p=products.find(x=>x.id===id);if(!p)return'';
+        return`<div class="orw"><span class="oico">${p.ico}</span><div><div class="on2">${p.name}</div><div class="odt">${p.catL} &middot; $${p.price.toFixed(2)}</div></div><div class="oml"><button class="redlbtn" onclick="openProd(products.find(x=>x.id===${p.id}))">View</button><button class="redlbtn" style="margin-left:4px" onclick="togWish(${p.id});renderDash()">&#x2715;</button></div></div>`;
+      }).join('');
+
+  pn.innerHTML=`<div class="pnl-hd"><div class="pnl-t">MY ACCOUNT</div><button class="pnl-x" onclick="closeOv()">&#x2715;</button></div>
+<div style="padding:14px 22px 10px;border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between">
+<span style="font-family:var(--fm);font-size:.7rem;color:var(--muted)">${curUser}</span>
+<button onclick="doLogout()" style="font-family:var(--fm);font-size:.62rem;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);border:1px solid var(--rule);padding:3px 9px;cursor:pointer;transition:color .15s" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--faint)'">Sign Out</button>
+</div>
+<div class="dtabs">
+<div class="dtab on" onclick="sDTab(this,'dto')">Orders (${orders.length})</div>
+<div class="dtab" onclick="sDTab(this,'dtd')">Downloads (${approvedOrders.length})</div>
+<div class="dtab" onclick="sDTab(this,'dtw')">Saved (${wl.size})</div>
+</div>
+<div class="dashb">
+<div id="dto">${ordHTML}</div>
+<div id="dtd" style="display:none">${dlHTML}</div>
+<div id="dtw" style="display:none">${wlHTML}</div>
+</div>`;
+}
+
+function subPay(){
+  const e=document.getElementById('cke')?.value.trim();
+  const t=document.getElementById('ckt')?.value.trim();
+  if(!e||!t){toast('Fill in all fields');return;}
+  if(!/\S+@\S+\.\S+/.test(e)){toast('Enter a valid email');return;}
+  if(!curP)return;
+  ckEmail=e;ckTxn=t;
+
+  // Save pending order
+  const pending=getPending();
+  const orderId='ord_'+Date.now();
+  pending.push({id:orderId,email:e,productId:curP.id,txnId:t,date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),amount:curP.price});
+  savePending(pending);
+
+  // If user is logged in, add pending order to their account
+  if(curUser){
+    const users=getUsers();
+    if(users[curUser]){
+      if(!users[curUser].orders) users[curUser].orders=[];
+      users[curUser].orders.push({id:orderId,productId:curP.id,txnId:t,status:'pending',date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),amount:curP.price});
+      saveUsers(users);
+    }
+  }
+  updateHeroStats();
+  ckSt=2;openPnl('ck');
+}
+
+function sDTab(btn,id){
+  document.querySelectorAll('.dtab').forEach(t=>t.classList.remove('on'));
+  btn.classList.add('on');
+  ['dto','dtd','dtw'].forEach(t=>{const el=document.getElementById(t);if(el)el.style.display='none';});
+  const el=document.getElementById(id);if(el)el.style.display='block';
+}
+
+// ─── Real download (generates a small text file as a stand-in) ────────────────
+function downloadProduct(productId){
+  const p=products.find(x=>x.id===productId);
+  if(!p){toast('Product not found');return;}
+  // Verify ownership
+  const owned = curUser && getUserOrders().some(o=>o.productId===p.id&&o.status==='approved');
+  if(!owned){toast('Purchase required to download');return;}
+  const content=`DIGITAL VAULT — DOWNLOAD RECEIPT\n================================\nProduct: ${p.name}\nCategory: ${p.catL}\nFormat: ${p.fmt}\nSize: ${p.size}\nPurchased by: ${curUser}\nDate: ${new Date().toLocaleDateString()}\n\nThank you for your purchase!\ndigitalvault.store\n`;
+  const blob=new Blob([content],{type:'text/plain'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=p.name.replace(/[^a-z0-9]/gi,'_')+'.txt';
+  a.click();URL.revokeObjectURL(a.href);
+  toast('Downloading: '+p.name);
+}
+
+// ─── Admin ────────────────────────────────────────────────────────────────────
+const ADMIN_PASSWORD = "VaultAdmin#8291";
+let adminAuthed = false;
+
+function openAdm(){
+  adminAuthed = false;
+  document.getElementById('admP').classList.add('open');
+  // Show login, hide body
+  document.getElementById('adm-login').style.display='flex';
+  document.getElementById('adm-nav-body').style.display='none';
+  setTimeout(()=>document.getElementById('admPwInput')?.focus(),80);
+}
+function submitAdmLogin(){
+  const val=document.getElementById('admPwInput')?.value||'';
+  if(val===ADMIN_PASSWORD){
+    adminAuthed=true;
+    document.getElementById('adm-login').style.display='none';
+    document.getElementById('adm-nav-body').style.display='flex';
+    document.querySelectorAll('#admP .ani').forEach(n=>n.classList.remove('on'));
+    document.querySelector('#admP .ani')?.classList.add('on');
+    rAdm('ao');
+  } else {
+    document.getElementById('adm-login-err').style.display='block';
+    document.getElementById('admPwInput').value='';
+    document.getElementById('admPwInput').focus();
+  }
+}
+function closeAdm(){
+  document.getElementById('admP').classList.remove('open');
+  adminAuthed=false;
+}
+function sATab(btn,id){
+  if(!adminAuthed) return;
+  document.querySelectorAll('#admP .ani').forEach(n=>n.classList.remove('on'));
+  if(btn) btn.classList.add('on');
+  rAdm(id);
+}
+
+function approveOrder(pendingId){
+  const pending=getPending();
+  const idx=pending.findIndex(x=>x.id===pendingId);
+  if(idx===-1){toast('Order not found');return;}
+  const ord=pending[idx];
+
+  // Update user's order status
+  const users=getUsers();
+  if(users[ord.email]){
+    const uord=users[ord.email].orders?.find(o=>o.id===pendingId);
+    if(uord) uord.status='approved';
+    else{
+      if(!users[ord.email].orders) users[ord.email].orders=[];
+      users[ord.email].orders.push({id:pendingId,productId:ord.productId,txnId:ord.txnId,status:'approved',date:ord.date,amount:ord.amount});
+    }
+    saveUsers(users);
+  }
+  // Remove from pending
+  pending.splice(idx,1);
+  savePending(pending);
+  updateHeroStats();
+  toast('Order approved — '+ord.email+' can now download');
+  rAdm('ao');
+}
+
+function rejectOrder(pendingId){
+  if(!confirm('Reject and remove this order?')) return;
+  const pending=getPending();
+  const idx=pending.findIndex(x=>x.id===pendingId);
+  if(idx===-1)return;
+  const ord=pending[idx];
+  // Remove from user orders too
+  const users=getUsers();
+  if(users[ord.email]?.orders){
+    users[ord.email].orders=users[ord.email].orders.filter(o=>o.id!==pendingId);
+    saveUsers(users);
+  }
+  pending.splice(idx,1);
+  savePending(pending);
+  toast('Order rejected');
+  rAdm('ao');
+}
+
+function rAdm(id){
+  const c=document.getElementById('admC');
+  const pending=getPending();
+  const users=getUsers();
+  const allOrders=Object.values(users).flatMap(u=>u.orders||[]);
+  const approvedOrders=allOrders.filter(o=>o.status==='approved');
+  const revenue=approvedOrders.reduce((s,o)=>s+o.amount,0);
+  const userCount=Object.keys(users).length;
+
+  if(id==='ao'){
+    const pendingRows=pending.length===0
+      ?'<tr><td colspan="5" style="text-align:center;color:var(--faint);font-family:var(--fm);font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;padding:18px">No pending approvals</td></tr>'
+      :pending.map(ord=>{
+          const p=products.find(x=>x.id===ord.productId);
+          return`<tr><td>${ord.email}</td><td>${p?p.name:'Unknown'}</td><td style="color:var(--green);font-family:var(--fm)">$${ord.amount.toFixed(2)}</td><td style="font-family:var(--fm);font-size:.72rem">${ord.txnId}</td><td style="display:flex;gap:6px"><button class="aapprove" onclick="approveOrder('${ord.id}')">Approve</button><button style="font-family:var(--fm);font-size:.6rem;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--acc);color:var(--acc);padding:3px 9px;cursor:pointer;transition:all .15s" onmouseover="this.style.background='var(--acc)';this.style.color='#fff'" onmouseout="this.style.background='';this.style.color='var(--acc)'" onclick="rejectOrder('${ord.id}')">Reject</button></td></tr>`;
+        }).join('');
+
+    c.innerHTML=`<div class="asec">Overview</div>
+<div class="acards">
+<div class="acard"><span class="anum">$${revenue.toFixed(2)}</span><div class="albl">Total Revenue</div></div>
+<div class="acard"><span class="anum">${approvedOrders.length}</span><div class="albl">Approved Orders</div></div>
+<div class="acard"><span class="anum">${products.length}</span><div class="albl">Products Live</div></div>
+<div class="acard"><span class="anum">${userCount}</span><div class="albl">Registered Users</div>${pending.length?`<div class="adelta" style="color:var(--gold)">${pending.length} pending</div>`:''}</div>
+</div>
+<div style="font-family:var(--fm);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:10px">Pending Venmo Approvals${pending.length?` (${pending.length})`:''}</div>
+<table class="atbl" style="border:1px solid var(--rule)"><thead><tr><th>Customer</th><th>Product</th><th>Amount</th><th>Txn ID</th><th>Action</th></tr></thead>
+<tbody>${pendingRows}</tbody></table>`;
+  }
+  else if(id==='ap'){
+    c.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px"><div class="asec" style="margin:0">Products (${products.length})</div><button class="bsol" style="padding:9px 18px;font-size:.7rem" onclick="sATab(document.querySelectorAll('#admP .ani')[3],'aup')">+ Add Product</button></div>
+<table class="atbl" style="border:1px solid var(--rule)"><thead><tr><th>Name</th><th>Cat</th><th>Price</th><th>Sales</th><th>Actions</th></tr></thead>
+<tbody id="prod-tbl-body">${products.map(p=>`<tr id="prod-row-${p.id}"><td>${p.ico} ${p.name}</td><td style="font-family:var(--fm);font-size:.68rem;color:var(--faint)">${p.catL}</td><td style="font-family:var(--fm);color:var(--green)" id="prod-price-${p.id}">$${p.price.toFixed(2)}</td><td>${p.sales}</td><td style="display:flex;gap:6px;align-items:center"><button class="aapprove" style="border-color:var(--blue);color:var(--blue)" onclick="adminEditProduct(${p.id})">Edit</button><button class="aapprove" style="border-color:var(--acc);color:var(--acc)" onclick="adminDeleteProduct(${p.id})">Delete</button></td></tr>`).join('')}</tbody></table>`;
+  }
+  else if(id==='aord'){
+    const ordRows=allOrders.length===0
+      ?'<tr><td colspan="5" style="text-align:center;color:var(--faint);font-family:var(--fm);font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;padding:18px">No orders yet</td></tr>'
+      :[...allOrders].reverse().map(o=>{
+          const p=products.find(x=>x.id===o.productId);
+          const owner=Object.entries(users).find(([e,u])=>u.orders?.some(uo=>uo.id===o.id))?.[0]||'?';
+          return`<tr><td>${o.date}</td><td>${owner}</td><td>${p?p.name:'?'}</td><td style="color:var(--green);font-family:var(--fm)">$${o.amount.toFixed(2)}</td><td><span class="pil ${o.status==='approved'?'pil-ok':'pil-w'}">${o.status==='approved'?'Approved':'Pending'}</span></td></tr>`;
+        }).join('');
+    c.innerHTML=`<div class="asec">All Orders</div>
+<table class="atbl" style="border:1px solid var(--rule)"><thead><tr><th>Date</th><th>Customer</th><th>Product</th><th>Amount</th><th>Status</th></tr></thead>
+<tbody>${ordRows}</tbody></table>`;
+  }
+  else if(id==='aup'){
+    c.innerHTML=`<div class="asec">Add Product</div>
+<div class="fgrid">
+<div><label class="flbl">Product name</label><input class="finp" type="text" placeholder="e.g. UI Pack v2" id="aup-name"></div>
+<div><label class="flbl">Price ($)</label><input class="finp" type="number" placeholder="19.99" id="aup-price"></div>
+<div><label class="flbl">File size</label><input class="finp" type="text" placeholder="e.g. 48 MB" id="aup-size"></div>
+<div><label class="flbl">Format</label><input class="finp" type="text" placeholder="e.g. ZIP/PDF" id="aup-fmt"></div>
+<div><label class="flbl">Category</label><select class="finp fsel" id="aup-cat"><option value="game">Game Assets</option><option value="roblox">Roblox Scripts</option><option value="template">Templates</option><option value="ai">AI Prompts</option><option value="design">Design Packs</option><option value="plugin">Plugins</option><option value="ebook">Ebooks</option></select></div>
+<div><label class="flbl">Badge</label><select class="finp fsel" id="aup-badge"><option value="">None</option><option value="hot">Hot</option><option value="new">New</option><option value="pop">Popular</option><option value="sale">Sale</option></select></div>
+</div>
+<label class="flbl">Description</label><textarea class="finp" rows="4" placeholder="Describe your product..." id="aup-desc"></textarea>
+<button class="subbtn" onclick="adminAddProduct()">Add to Catalog &rarr;</button>`;
+  }
+  else if(id==='aus'){
+    const userRows=Object.entries(users).length===0
+      ?'<tr><td colspan="5" style="text-align:center;color:var(--faint);font-family:var(--fm);font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;padding:18px">No registered users</td></tr>'
+      :Object.entries(users).map(([email,u])=>{
+          const uOrders=u.orders||[];
+          const spent=uOrders.filter(o=>o.status==='approved').reduce((s,o)=>s+o.amount,0);
+          return`<tr><td>${email}</td><td>${u.joined||'—'}</td><td>${uOrders.length}</td><td style="color:var(--green);font-family:var(--fm)">$${spent.toFixed(2)}</td><td><span class="pil pil-ok">Active</span></td></tr>`;
+        }).join('');
+    c.innerHTML=`<div class="asec">Users (${Object.keys(users).length})</div>
+<table class="atbl" style="border:1px solid var(--rule)"><thead><tr><th>User</th><th>Joined</th><th>Orders</th><th>Spent</th><th>Status</th></tr></thead>
+<tbody>${userRows}</tbody></table>`;
+  }
+}
+
+function adminAddProduct(){
+  const name=document.getElementById('aup-name')?.value.trim();
+  const price=parseFloat(document.getElementById('aup-price')?.value);
+  const size=document.getElementById('aup-size')?.value.trim()||'—';
+  const fmt=document.getElementById('aup-fmt')?.value.trim()||'—';
+  const cat=document.getElementById('aup-cat')?.value;
+  const badge=document.getElementById('aup-badge')?.value||null;
+  const desc=document.getElementById('aup-desc')?.value.trim();
+  if(!name||!price||!desc){toast('Fill in all fields');return;}
+  const catLabels={game:'Game Assets',roblox:'Roblox Scripts',template:'Templates',ai:'AI Prompts',design:'Design Packs',plugin:'Plugins',ebook:'Ebooks'};
+  const newP={id:Date.now(),name,cat,catL:catLabels[cat]||cat,ico:'&#x1F4E6;',price,orig:null,rat:0,revs:0,sales:0,size,fmt,badge:badge||undefined,desc};
+  products.push(newP);
+  renderAll();updateHeroStats();
+  toast('Product added: '+name);
+  rAdm('ap');
+}
+
+function adminEditProduct(id){
+  const p=products.find(x=>x.id===id);
+  if(!p) return;
+  const catLabels={game:'Game Assets',roblox:'Roblox Scripts',template:'Templates',ai:'AI Prompts',design:'Design Packs',plugin:'Plugins',ebook:'Ebooks'};
+  const c=document.getElementById('admC');
+  // Replace the row with an inline edit form
+  const row=document.getElementById('prod-row-'+id);
+  if(!row) return;
+  const badgeOpts=['','hot','new','pop','sale'].map(v=>`<option value="${v}"${(p.badge||''===v)?' selected':''}>${v||'None'}</option>`).join('');
+  const catOpts=Object.entries(catLabels).map(([v,l])=>`<option value="${v}"${p.cat===v?' selected':''}>${l}</option>`).join('');
+  row.innerHTML=`
+    <td colspan="5" style="padding:12px">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-bottom:8px">
+        <div><label class="flbl">Name</label><input class="finp" id="ep-name-${id}" value="${p.name.replace(/"/g,'&quot;')}" style="margin:0"></div>
+        <div><label class="flbl">Price ($)</label><input class="finp" type="number" id="ep-price-${id}" value="${p.price}" style="margin:0"></div>
+        <div><label class="flbl">Size</label><input class="finp" id="ep-size-${id}" value="${p.size}" style="margin:0"></div>
+        <div><label class="flbl">Format</label><input class="finp" id="ep-fmt-${id}" value="${p.fmt}" style="margin:0"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+        <div><label class="flbl">Category</label><select class="finp fsel" id="ep-cat-${id}" style="margin:0">${catOpts}</select></div>
+        <div><label class="flbl">Badge</label><select class="finp fsel" id="ep-badge-${id}" style="margin:0">${badgeOpts}</select></div>
+      </div>
+      <label class="flbl">Description</label><textarea class="finp" id="ep-desc-${id}" rows="2" style="margin-bottom:8px">${p.desc}</textarea>
+      <div style="display:flex;gap:8px">
+        <button class="aapprove" onclick="adminSaveProduct(${id})">Save Changes</button>
+        <button style="font-family:var(--fm);font-size:.6rem;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--rule);color:var(--faint);padding:3px 9px;cursor:pointer" onclick="rAdm('ap')">Cancel</button>
+      </div>
+    </td>`;
+}
+
+function adminSaveProduct(id){
+  const p=products.find(x=>x.id===id);
+  if(!p) return;
+  const catLabels={game:'Game Assets',roblox:'Roblox Scripts',template:'Templates',ai:'AI Prompts',design:'Design Packs',plugin:'Plugins',ebook:'Ebooks'};
+  const name=document.getElementById('ep-name-'+id)?.value.trim();
+  const price=parseFloat(document.getElementById('ep-price-'+id)?.value);
+  const size=document.getElementById('ep-size-'+id)?.value.trim()||'—';
+  const fmt=document.getElementById('ep-fmt-'+id)?.value.trim()||'—';
+  const cat=document.getElementById('ep-cat-'+id)?.value;
+  const badge=document.getElementById('ep-badge-'+id)?.value||undefined;
+  const desc=document.getElementById('ep-desc-'+id)?.value.trim();
+  if(!name||!price){toast('Name and price required');return;}
+  p.name=name; p.price=price; p.size=size; p.fmt=fmt; p.cat=cat; p.catL=catLabels[cat]||cat; p.badge=badge; p.desc=desc;
+  renderAll();updateHeroStats();
+  toast('Product updated: '+name);
+  rAdm('ap');
+}
+
+function adminDeleteProduct(id){
+  const p=products.find(x=>x.id===id);
+  if(!p) return;
+  if(!confirm('Delete "'+p.name+'"? This cannot be undone.')) return;
+  const idx=products.findIndex(x=>x.id===id);
+  products.splice(idx,1);
+  renderAll();updateHeroStats();
+  toast('Deleted: '+p.name);
+  rAdm('ap');
+}
+
+// ─── Ticker ───────────────────────────────────────────────────────────────────
+const tItems=['Instant Download','Venmo Accepted','Verified Quality','Secure Files',products.length+' Products','Real Downloads','Game Assets','Roblox Scripts','AI Prompts','Design Packs'];
+const tkr=document.getElementById('tkr');
+tkr.innerHTML=[...tItems,...tItems].map(t=>`<div class="tkri">${t}</div>`).join('');
+
+// ─── Theme toggle ─────────────────────────────────────────────────────────────
+function toggleMode(){
+  const h=document.documentElement;
+  const d=h.getAttribute('data-mode')==='dark';
+  h.setAttribute('data-mode',d?'light':'dark');
+  document.getElementById('modeBtn').innerHTML=d?'&#9790;':'&#9788;';
+}
+
+// ─── Toast ────────────────────────────────────────────────────────────────────
+function toast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('tt').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+// ─── Footer links ─────────────────────────────────────────────────────────────
+document.querySelectorAll('.fc a[onclick]').forEach(()=>{});
+// Wire up footer category links
+document.querySelectorAll('.fc a').forEach(a=>{
+  if(!a.getAttribute('onclick')&&!a.href){
+    const txt=a.textContent.trim().toLowerCase();
+    if(txt==='game assets') a.onclick=()=>{closeOv&&closeOv();fCat(document.querySelector('.cat[onclick*="game"]'),'game');};
+    else if(txt==='roblox scripts') a.onclick=()=>{fCat(document.querySelector('.cat[onclick*="roblox"]'),'roblox');};
+    else if(txt==='ai prompts') a.onclick=()=>{fCat(document.querySelector('.cat[onclick*="ai"]'),'ai');};
+    else if(txt==='design packs') a.onclick=()=>{fCat(document.querySelector('.cat[onclick*="design"]'),'design');};
+    else if(txt==='ebooks') a.onclick=()=>{fCat(document.querySelector('.cat[onclick*="ebook"]'),'ebook');};
+    else if(txt==='how it works'||txt==='payment info'||txt==='re-download'||txt==='contact') a.onclick=()=>toast('Coming soon');
+    if(a.onclick) a.style.cursor='pointer';
+  }
+});
+// "View all" links for sections
+document.querySelectorAll('.sec-lk').forEach(a=>{a.onclick=()=>document.getElementById('allp').scrollIntoView({behavior:'smooth'});a.style.cursor='pointer';});
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+async function initApp(){
+  await loadState();
+  curUser = lsGet('dv_curUser', null);
+  wl = new Set(curUser ? (lsGet('dv_users',{})[curUser]?.wishlist || []) : []);
+  updateAuthUI();
+  updateHeroStats();
+  renderAll();
+  if(curUser){
+    wl = new Set(getUsers()[curUser]?.wishlist || []);
+    updWLBadge();
+    renderWL();
+  }else{
+    updWLBadge();
+    renderWL();
+  }
+}
+
+initApp();
+</script>
+</body>
+</html>
